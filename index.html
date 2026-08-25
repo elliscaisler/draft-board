@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ellis vs. Luke Draft</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
+<style>
+:root {
+  --bg:       #0C1118;
+  --surf:     #131C2B;
+  --surf2:    #1A2540;
+  --border:   #1E2E48;
+  --text:     #DDE4F0;
+  --muted:    #5E7399;
+  --dim:      #2A3A56;
+  --ellis:    #3B8EFF;
+  --luke:     #F5A623;
+  --ellis-bg: rgba(59,142,255,.12);
+  --luke-bg:  rgba(245,166,35,.12);
+  --agree:    #34D399;
+  --fire:     #F43F5E;
+  --rb:       #34D399;
+  --wr:       #60A5FA;
+  --te:       #F97316;
+  --qb:       #F43F5E;
+  --radius:   6px;
+  --font-d:  'Bebas Neue', Impact, sans-serif;
+  --font-b:  'Inter', system-ui, sans-serif;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg:      #EEF2F8;
+    --surf:    #FFFFFF;
+    --surf2:   #F4F7FC;
+    --border:  #D8E2EF;
+    --text:    #0C1118;
+    --muted:   #6B7FA0;
+    --dim:     #D0DAE8;
+    --ellis-bg:rgba(59,142,255,.10);
+    --luke-bg: rgba(245,166,35,.10);
+  }
+}
+:root[data-theme="dark"] {
+  --bg:#0C1118;--surf:#131C2B;--surf2:#1A2540;--border:#1E2E48;
+  --text:#DDE4F0;--muted:#5E7399;--dim:#2A3A56;
+  --ellis-bg:rgba(59,142,255,.12);--luke-bg:rgba(245,166,35,.12);
+}
+:root[data-theme="light"] {
+  --bg:#EEF2F8;--surf:#FFFFFF;--surf2:#F4F7FC;--border:#D8E2EF;
+  --text:#0C1118;--muted:#6B7FA0;--dim:#D0DAE8;
+  --ellis-bg:rgba(59,142,255,.10);--luke-bg:rgba(245,166,35,.10);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 15px; }
+body {
+  font-family: var(--font-b);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  padding-bottom: 3rem;
+}
+
+/* ── HEADER ── */
+.hdr {
+  background: var(--surf);
+  border-bottom: 1px solid var(--border);
+  padding: 1.25rem 1.5rem 0;
+  position: sticky; top: 0; z-index: 50;
+}
+.hdr-top {
+  display: flex; align-items: flex-end; justify-content: space-between;
+  gap: 1rem;
+}
+.hdr-title {
+  font-family: var(--font-d);
+  font-size: 2.4rem;
+  line-height: 1;
+  letter-spacing: .04em;
+  display: flex; align-items: center; gap: .6rem;
+}
+.hdr-title .e { color: var(--ellis); }
+.hdr-title .sep { color: var(--muted); font-size: 1.6rem; }
+.hdr-title .l { color: var(--luke); }
+.hdr-subtitle {
+  font-size: .72rem;
+  color: var(--muted);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  margin-bottom: .25rem;
+}
+.hdr-stats {
+  display: flex; gap: 1.5rem;
+}
+.stat { text-align: right; }
+.stat-val { font-family: var(--font-d); font-size: 1.5rem; line-height: 1; }
+.stat-lbl { font-size: .66rem; color: var(--muted); letter-spacing: .06em; text-transform: uppercase; }
+.tabs {
+  display: flex; gap: 0; margin-top: 1rem;
+}
+.tab {
+  padding: .6rem 1.2rem;
+  font-size: .78rem; font-weight: 600;
+  letter-spacing: .06em; text-transform: uppercase;
+  color: var(--muted);
+  border: none; background: none; cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: color .15s, border-color .15s;
+}
+.tab:hover { color: var(--text); }
+.tab.active { color: var(--text); border-bottom-color: var(--ellis); }
+
+/* ── CONTROLS BAR ── */
+.controls {
+  display: flex; align-items: center; gap: .75rem;
+  padding: .75rem 1.5rem;
+  flex-wrap: wrap;
+}
+.pos-filter {
+  display: flex; gap: .3rem;
+}
+.pos-btn {
+  padding: .25rem .6rem;
+  font-size: .7rem; font-weight: 700;
+  letter-spacing: .06em; text-transform: uppercase;
+  border-radius: 3px;
+  border: 1px solid var(--border);
+  background: transparent; cursor: pointer;
+  color: var(--muted);
+  transition: all .12s;
+}
+.pos-btn:hover { color: var(--text); border-color: var(--muted); }
+.pos-btn.active-all, .pos-btn[data-pos="RB"].on { color: var(--rb); border-color: var(--rb); background: rgba(52,211,153,.1); }
+.pos-btn[data-pos="WR"].on { color: var(--wr); border-color: var(--wr); background: rgba(96,165,250,.1); }
+.pos-btn[data-pos="TE"].on { color: var(--te); border-color: var(--te); background: rgba(249,115,22,.1); }
+.pos-btn[data-pos="QB"].on { color: var(--qb); border-color: var(--qb); background: rgba(244,63,94,.1); }
+.pos-btn[data-pos="ALL"].on { color: var(--text); border-color: var(--text); background: var(--dim); }
+.sep-dot { color: var(--dim); }
+.sort-lbl { font-size: .7rem; color: var(--muted); letter-spacing: .05em; text-transform: uppercase; }
+.sort-sel {
+  font-family: var(--font-b); font-size: .72rem;
+  background: var(--surf2); border: 1px solid var(--border);
+  color: var(--text); border-radius: var(--radius); padding: .25rem .5rem;
+  cursor: pointer;
+}
+.count-lbl { font-size: .7rem; color: var(--muted); margin-left: auto; }
+
+/* ── VIEW PANELS ── */
+.view { display: none; }
+.view.active { display: block; }
+
+/* ── TABLE ── */
+.tbl-wrap { overflow-x: auto; padding: 0 1.5rem; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+thead th {
+  font-size: .65rem; font-weight: 600;
+  letter-spacing: .08em; text-transform: uppercase;
+  color: var(--muted); padding: .5rem .75rem;
+  border-bottom: 1px solid var(--border);
+  text-align: left; white-space: nowrap;
+  cursor: pointer; user-select: none;
+}
+thead th:hover { color: var(--text); }
+thead th.sorted { color: var(--text); }
+tbody tr {
+  border-bottom: 1px solid var(--border);
+  transition: background .1s;
+}
+tbody tr:hover { background: var(--surf2); }
+tbody td { padding: .55rem .75rem; font-size: .82rem; vertical-align: middle; }
+.rank-cell {
+  font-family: var(--font-d);
+  font-size: 1.05rem;
+  color: var(--muted);
+  width: 2.5rem;
+}
+.rank-cell.top { color: var(--text); }
+.player-cell { font-weight: 600; min-width: 140px; }
+.player-name { white-space: nowrap; }
+.team-tag {
+  font-size: .65rem; letter-spacing: .06em;
+  color: var(--muted); text-transform: uppercase;
+  margin-left: .35rem;
+}
+.pos-badge {
+  display: inline-block;
+  font-size: .6rem; font-weight: 700;
+  letter-spacing: .07em; text-transform: uppercase;
+  padding: .1rem .35rem; border-radius: 3px;
+  margin-right: .4rem;
+}
+.pos-RB { background: rgba(52,211,153,.15); color: var(--rb); }
+.pos-WR { background: rgba(96,165,250,.15); color: var(--wr); }
+.pos-TE { background: rgba(249,115,22,.15); color: var(--te); }
+.pos-QB { background: rgba(244,63,94,.15); color: var(--qb); }
+
+.rank-num { font-family: var(--font-d); font-size: 1rem; }
+.rank-e { color: var(--ellis); }
+.rank-l { color: var(--luke); }
+.rank-none { color: var(--dim); font-style: italic; font-size: .75rem; }
+
+/* diff bar */
+.diff-cell { width: 180px; }
+.diff-bar-wrap {
+  display: flex; align-items: center; gap: .4rem;
+}
+.diff-badge {
+  font-family: var(--font-d);
+  font-size: .9rem;
+  min-width: 2.8rem; text-align: right;
+  white-space: nowrap;
+}
+.diff-badge.e { color: var(--ellis); }
+.diff-badge.l { color: var(--luke); }
+.diff-badge.t { color: var(--agree); }
+.bar-track {
+  flex: 1; height: 4px; background: var(--dim);
+  border-radius: 2px; overflow: hidden;
+  min-width: 60px;
+}
+.bar-fill {
+  height: 100%; border-radius: 2px;
+  transition: width .2s;
+}
+.bar-fill.e { background: var(--ellis); }
+.bar-fill.l { background: var(--luke); }
+
+.who-lbl {
+  font-size: .62rem; color: var(--muted);
+  white-space: nowrap; letter-spacing: .04em;
+}
+.who-e { color: var(--ellis); }
+.who-l { color: var(--luke); }
+.who-t { color: var(--agree); }
+
+/* avg rank badge */
+.avg-cell {
+  font-family: var(--font-d);
+  font-size: 1.1rem;
+  color: var(--text);
+}
+
+/* ── LOVE/HATE VIEW ── */
+.lh-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  padding: .5rem 1.5rem;
+}
+@media (max-width: 600px) {
+  .lh-grid { grid-template-columns: 1fr; }
+}
+.lh-card {
+  background: var(--surf);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.lh-head {
+  padding: .65rem 1rem;
+  font-family: var(--font-d);
+  font-size: 1.2rem;
+  letter-spacing: .05em;
+  display: flex; align-items: center; gap: .5rem;
+}
+.lh-head.love { background: rgba(52,211,153,.08); color: var(--agree); border-bottom: 1px solid rgba(52,211,153,.2); }
+.lh-head.hate { background: rgba(244,63,94,.08); color: var(--fire); border-bottom: 1px solid rgba(244,63,94,.2); }
+.lh-head .icon { font-size: 1rem; }
+.lh-item {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: .45rem 1rem;
+  border-bottom: 1px solid var(--border);
+  gap: .5rem;
+}
+.lh-item:last-child { border-bottom: none; }
+.lh-name { font-size: .82rem; font-weight: 600; }
+.lh-ranks {
+  display: flex; align-items: center; gap: .6rem;
+  font-size: .75rem; font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+.lh-r { font-family: var(--font-d); font-size: .9rem; }
+.lh-r.e { color: var(--ellis); }
+.lh-r.l { color: var(--luke); }
+.lh-diff-sm {
+  font-size: .65rem; font-weight: 700;
+  padding: .1rem .3rem; border-radius: 2px;
+}
+.lh-diff-sm.love { background: rgba(52,211,153,.15); color: var(--agree); }
+.lh-diff-sm.hate { background: rgba(244,63,94,.15); color: var(--fire); }
+
+/* ── SECTION HEADER in consensus ── */
+.tier-divider {
+  font-family: var(--font-d);
+  font-size: .75rem;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  background: var(--surf2);
+  border-bottom: 1px solid var(--border);
+}
+.tier-divider td { padding: .3rem .75rem; }
+
+/* ── THEME TOGGLE ── */
+.theme-btn {
+  background: var(--surf2); border: 1px solid var(--border);
+  color: var(--muted); border-radius: var(--radius);
+  padding: .3rem .6rem; cursor: pointer; font-size: .75rem;
+}
+.theme-btn:hover { color: var(--text); }
+
+/* empty state */
+.empty {
+  text-align: center; padding: 3rem 1rem;
+  color: var(--muted); font-size: .85rem;
+}
+</style>
+</head>
+
+<body>
+
+<div class="hdr">
+  <div class="hdr-top">
+    <div>
+      <div class="hdr-subtitle">2026 Fantasy Draft — Rankings Comparison</div>
+      <div class="hdr-title">
+        <span class="e">ELLIS</span>
+        <span class="sep">vs</span>
+        <span class="l">LUKE</span>
+      </div>
+    </div>
+    <div style="display:flex;align-items:flex-start;gap:1.5rem">
+      <div class="hdr-stats" id="hdrStats"></div>
+      <button class="theme-btn" onclick="toggleTheme()">☀ / ☾</button>
+    </div>
+  </div>
+  <div class="tabs">
+    <button class="tab active" data-view="hot">Hot Takes</button>
+    <button class="tab" data-view="consensus">Consensus Board</button>
+    <button class="tab" data-view="lh">Luke's Love / Hate</button>
+  </div>
+</div>
+
+<!-- HOT TAKES VIEW -->
+<div class="view active" id="view-hot">
+  <div class="controls">
+    <div class="pos-filter" id="filterHot"></div>
+    <span class="sep-dot">·</span>
+    <span class="sort-lbl">Sort</span>
+    <select class="sort-sel" id="sortHot">
+      <option value="abs">Biggest Gap First</option>
+      <option value="e">Ellis Rank</option>
+      <option value="l">Luke Rank</option>
+      <option value="alpha">Player Name</option>
+    </select>
+    <span class="count-lbl" id="hotCount"></span>
+  </div>
+  <div class="tbl-wrap">
+    <table id="hotTable">
+      <thead>
+        <tr>
+          <th style="width:2rem">#</th>
+          <th>Player</th>
+          <th>Ellis</th>
+          <th>Luke</th>
+          <th class="diff-cell">Gap</th>
+        </tr>
+      </thead>
+      <tbody id="hotBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- CONSENSUS VIEW -->
+<div class="view" id="view-consensus">
+  <div class="controls">
+    <div class="pos-filter" id="filterCon"></div>
+    <span class="count-lbl" id="conCount"></span>
+  </div>
+  <div class="tbl-wrap">
+    <table id="conTable">
+      <thead>
+        <tr>
+          <th>Rank</th>
+          <th>Player</th>
+          <th>Avg</th>
+          <th>Ellis</th>
+          <th>Luke</th>
+          <th>Δ</th>
+        </tr>
+      </thead>
+      <tbody id="conBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- LOVE / HATE VIEW -->
+<div class="view" id="view-lh">
+  <div class="controls">
+    <span style="font-size:.78rem;color:var(--muted)">Luke's public draft biases — positions where he's going against the grain</span>
+  </div>
+  <div class="lh-grid" id="lhGrid"></div>
+</div>
+
+<script>
+// ─── RAW DATA ────────────────────────────────────────────────────────────────
+const E = [
+  {r:1,n:"Jahmyr Gibbs",p:"RB",t:"DET"},
+  {r:2,n:"Ja'Marr Chase",p:"WR",t:"CIN"},
+  {r:3,n:"Puka Nacua",p:"WR",t:"LAR"},
+  {r:4,n:"Bijan Robinson",p:"RB",t:"ATL"},
+  {r:5,n:"Jaxon Smith-Njigba",p:"WR",t:"SEA"},
+  {r:6,n:"Christian McCaffrey",p:"RB",t:"SF"},
+  {r:7,n:"Amon-Ra St. Brown",p:"WR",t:"DET"},
+  {r:8,n:"Jonathan Taylor",p:"RB",t:"IND"},
+  {r:9,n:"CeeDee Lamb",p:"WR",t:"DAL"},
+  {r:10,n:"Ashton Jeanty",p:"RB",t:"LV"},
+  {r:11,n:"Justin Jefferson",p:"WR",t:"MIN"},
+  {r:12,n:"Kenneth Walker III",p:"RB",t:"KC"},
+  {r:13,n:"Chase Brown",p:"RB",t:"CIN"},
+  {r:14,n:"James Cook",p:"RB",t:"BUF"},
+  {r:15,n:"Brock Bowers",p:"TE",t:"LV"},
+  {r:16,n:"Drake London",p:"WR",t:"ATL"},
+  {r:17,n:"Omarion Hampton",p:"RB",t:"LAC"},
+  {r:18,n:"Saquon Barkley",p:"RB",t:"PHI"},
+  {r:19,n:"A.J. Brown",p:"WR",t:"NE"},
+  {r:20,n:"Nico Collins",p:"WR",t:"HOU"},
+  {r:21,n:"Malik Nabers",p:"WR",t:"NYG"},
+  {r:22,n:"Derrick Henry",p:"RB",t:"BAL"},
+  {r:23,n:"Trey McBride",p:"TE",t:"ARI"},
+  {r:24,n:"Breece Hall",p:"RB",t:"NYJ"},
+  {r:25,n:"De'Von Achane",p:"RB",t:"MIA"},
+  {r:26,n:"Jeremiyah Love",p:"RB",t:"ARI"},
+  {r:27,n:"George Pickens",p:"WR",t:"DAL"},
+  {r:28,n:"Zay Flowers",p:"WR",t:"BAL"},
+  {r:29,n:"Rashee Rice",p:"WR",t:"KC"},
+  {r:30,n:"Tetairoa McMillan",p:"WR",t:"CAR"},
+  {r:31,n:"Garrett Wilson",p:"WR",t:"NYJ"},
+  {r:32,n:"Jaylen Waddle",p:"WR",t:"DEN"},
+  {r:33,n:"Chris Olave",p:"WR",t:"NO"},
+  {r:34,n:"Colston Loveland",p:"TE",t:"CHI"},
+  {r:35,n:"DeVonta Smith",p:"WR",t:"PHI"},
+  {r:36,n:"Emeka Egbuka",p:"WR",t:"TB"},
+  {r:37,n:"Luther Burden",p:"WR",t:"CHI"},
+  {r:38,n:"Jameson Williams",p:"WR",t:"DET"},
+  {r:39,n:"Terry McLaurin",p:"WR",t:"WAS"},
+  {r:40,n:"Tee Higgins",p:"WR",t:"CIN"},
+  {r:41,n:"Travis Etienne Jr.",p:"RB",t:"NO"},
+  {r:42,n:"Ladd McConkey",p:"WR",t:"LAC"},
+  {r:43,n:"Josh Allen",p:"QB",t:"BUF"},
+  {r:44,n:"Cam Skattebo",p:"RB",t:"NYG"},
+  {r:45,n:"D'Andre Swift",p:"RB",t:"CHI"},
+  {r:46,n:"Javonte Williams",p:"RB",t:"DAL"},
+  {r:47,n:"Tyler Warren",p:"TE",t:"IND"},
+  {r:48,n:"Quinshon Judkins",p:"RB",t:"CLE"},
+  {r:49,n:"Bhayshul Tuten",p:"RB",t:"JAX"},
+  {r:50,n:"Bucky Irving",p:"RB",t:"TB"},
+  {r:51,n:"Mike Evans",p:"WR",t:"SF"},
+  {r:52,n:"Jordyn Tyson",p:"WR",t:"NO"},
+  {r:53,n:"Rome Odunze",p:"WR",t:"CHI"},
+  {r:54,n:"Lamar Jackson",p:"QB",t:"BAL"},
+  {r:55,n:"Kyren Williams",p:"RB",t:"LAR"},
+  {r:56,n:"TreVeyon Henderson",p:"RB",t:"NE"},
+  {r:57,n:"Jadarian Price",p:"RB",t:"SEA"},
+  {r:58,n:"Marvin Harrison",p:"WR",t:"ARI"},
+  {r:59,n:"D.J. Moore",p:"WR",t:"BUF"},
+  {r:60,n:"Carnell Tate",p:"WR",t:"TEN"},
+  {r:61,n:"Josh Jacobs",p:"RB",t:"GB"},
+  {r:62,n:"David Montgomery",p:"RB",t:"HOU"},
+  {r:63,n:"Jayden Daniels",p:"QB",t:"WAS"},
+  {r:64,n:"Davante Adams",p:"WR",t:"LAR"},
+  {r:65,n:"Parker Washington",p:"WR",t:"JAX"},
+  {r:66,n:"Christian Watson",p:"WR",t:"GB"},
+  {r:67,n:"Brian Thomas",p:"WR",t:"JAX"},
+  {r:68,n:"Jalen Hurts",p:"QB",t:"PHI"},
+  {r:69,n:"Josh Downs",p:"WR",t:"IND"},
+  {r:70,n:"Tucker Kraft",p:"TE",t:"GB"},
+  {r:71,n:"Rhamondre Stevenson",p:"RB",t:"NE"},
+  {r:72,n:"Jaylen Warren",p:"RB",t:"PIT"},
+  {r:73,n:"Jonathon Brooks",p:"RB",t:"CAR"},
+  {r:74,n:"DK Metcalf",p:"WR",t:"PIT"},
+  {r:75,n:"Makai Lemon",p:"WR",t:"PHI"},
+  {r:76,n:"Matthew Golden",p:"WR",t:"GB"},
+  {r:77,n:"Tony Pollard",p:"RB",t:"TEN"},
+  {r:78,n:"Sam LaPorta",p:"TE",t:"DET"},
+  {r:79,n:"Kyle Pitts",p:"TE",t:"ATL"},
+  {r:80,n:"Harold Fannin",p:"TE",t:"CLE"},
+  {r:81,n:"Quentin Johnston",p:"WR",t:"LAC"},
+  {r:82,n:"Joe Burrow",p:"QB",t:"CIN"},
+  {r:83,n:"RJ Harvey",p:"RB",t:"DEN"},
+  {r:84,n:"Drake Maye",p:"QB",t:"NE"},
+  {r:85,n:"Rico Dowdle",p:"RB",t:"PIT"},
+  {r:86,n:"Caleb Williams",p:"QB",t:"CHI"},
+  {r:87,n:"Michael Wilson",p:"WR",t:"ARI"},
+  {r:88,n:"Chris Godwin",p:"WR",t:"TB"},
+  {r:89,n:"Justin Herbert",p:"QB",t:"LAC"},
+  {r:90,n:"Alec Pierce",p:"WR",t:"IND"},
+  {r:91,n:"Jayden Reed",p:"WR",t:"GB"},
+  {r:92,n:"Trevor Lawrence",p:"QB",t:"JAX"},
+  {r:93,n:"Xavier Worthy",p:"WR",t:"KC"},
+  {r:94,n:"Jordan Mason",p:"RB",t:"MIN"},
+  {r:95,n:"J.K. Dobbins",p:"RB",t:"DEN"},
+  {r:96,n:"Jacory Croskey-Merritt",p:"RB",t:"WAS"},
+  {r:97,n:"Rachaad White",p:"RB",t:"WAS"},
+  {r:98,n:"Kyle Monangai",p:"RB",t:"CHI"},
+  {r:99,n:"Chuba Hubbard",p:"RB",t:"CAR"},
+  {r:100,n:"Blake Corum",p:"RB",t:"LAR"},
+  {r:101,n:"KC Concepcion",p:"WR",t:"CLE"},
+  {r:102,n:"Jayden Higgins",p:"WR",t:"HOU"},
+  {r:103,n:"Dak Prescott",p:"QB",t:"DAL"},
+  {r:104,n:"Courtland Sutton",p:"WR",t:"DEN"},
+  {r:105,n:"Jordan Addison",p:"WR",t:"MIN"},
+  {r:106,n:"George Kittle",p:"TE",t:"SF"},
+  {r:107,n:"Patrick Mahomes",p:"QB",t:"KC"},
+  {r:108,n:"Brock Purdy",p:"QB",t:"SF"},
+  {r:109,n:"Kenny Gainwell",p:"RB",t:"TB"},
+  {r:110,n:"Jakobi Meyers",p:"WR",t:"JAX"},
+  {r:111,n:"Bo Nix",p:"QB",t:"DEN"},
+  {r:112,n:"Matthew Stafford",p:"QB",t:"LAR"},
+  {r:113,n:"Wan'Dale Robinson",p:"WR",t:"TEN"},
+  {r:114,n:"De'Zhaun Stribling",p:"WR",t:"SF"},
+  {r:115,n:"Kyler Murray",p:"QB",t:"MIN"},
+  {r:116,n:"Jaxson Dart",p:"QB",t:"NYG"},
+  {r:117,n:"Keaton Mitchell",p:"RB",t:"LAC"},
+  {r:118,n:"Michael Pittman Jr.",p:"WR",t:"PIT"},
+  {r:119,n:"Stefon Diggs",p:"WR",t:"WAS"},
+  {r:120,n:"Jalen Coker",p:"WR",t:"CAR"},
+  {r:121,n:"MarShawn Lloyd",p:"RB",t:"GB"},
+  {r:122,n:"Chris Rodriguez",p:"RB",t:"JAX"},
+  {r:123,n:"Tyrone Tracy",p:"RB",t:"NYG"},
+  {r:124,n:"Denzel Boston",p:"WR",t:"CLE"},
+  {r:125,n:"Jared Goff",p:"QB",t:"DET"},
+  {r:126,n:"Romeo Doubs",p:"WR",t:"NE"},
+  {r:127,n:"Dalton Kincaid",p:"TE",t:"BUF"},
+  {r:128,n:"Deebo Samuel",p:"WR",t:"SF"},
+  {r:129,n:"Rashid Shaheed",p:"WR",t:"SEA"},
+  {r:130,n:"Woody Marks",p:"RB",t:"HOU"},
+  {r:131,n:"Jordan Love",p:"QB",t:"GB"},
+  {r:132,n:"Baker Mayfield",p:"QB",t:"TB"},
+  {r:133,n:"Travis Kelce",p:"TE",t:"KC"},
+  {r:134,n:"Tyler Shough",p:"QB",t:"NO"},
+  {r:135,n:"Khalil Shakir",p:"WR",t:"BUF"},
+  {r:136,n:"Travis Hunter",p:"WR",t:"JAX"},
+  {r:137,n:"Tyjae Spears",p:"RB",t:"TEN"},
+  {r:138,n:"Aaron Jones",p:"RB",t:"MIN"},
+  {r:139,n:"Jake Ferguson",p:"TE",t:"DAL"},
+  {r:140,n:"Isaiah Likely",p:"TE",t:"NYG"},
+  {r:141,n:"Mark Andrews",p:"TE",t:"BAL"},
+  {r:142,n:"Tyler Allgeier",p:"RB",t:"ARI"},
+  {r:143,n:"Zach Charbonnet",p:"RB",t:"SEA"},
+];
+
+const L = [
+  {r:1,n:"Jahmyr Gibbs"},{r:2,n:"Ja'Marr Chase"},{r:3,n:"Bijan Robinson"},
+  {r:4,n:"Puka Nacua"},{r:5,n:"Jaxon Smith-Njigba"},{r:6,n:"Amon-Ra St. Brown"},
+  {r:7,n:"Christian McCaffery"},{r:8,n:"Jonathan Taylor"},{r:9,n:"Ceedee Lamb"},
+  {r:10,n:"Brock Bowers"},{r:11,n:"De'Von Achane"},{r:12,n:"Chase Brown"},
+  {r:13,n:"James Cook"},{r:14,n:"AJ Brown"},{r:15,n:"Justin Jefferson"},
+  {r:16,n:"Ashton Jeanty"},{r:17,n:"Trey McBride"},{r:18,n:"Kenneth Walker"},
+  {r:19,n:"Derrick Henry"},{r:20,n:"Malik Nabers"},{r:21,n:"Omarion Hampton"},
+  {r:22,n:"Drake London"},{r:23,n:"Saquon Barkley"},{r:24,n:"Nico Collins"},
+  {r:25,n:"George Pickens"},{r:26,n:"Jeremiyah Love"},{r:27,n:"Josh Allen"},
+  {r:28,n:"Chris Olave"},{r:29,n:"Breece Hall"},{r:30,n:"Devonta Smith"},
+  {r:31,n:"Zay Flowers"},{r:32,n:"Rashee Rice"},{r:33,n:"Tet McMillan"},
+  {r:34,n:"Tee Higgins"},{r:35,n:"Kyren Williams"},{r:36,n:"Josh Jacobs"},
+  {r:37,n:"Colston Loveland"},{r:38,n:"Garrett Wilson"},{r:39,n:"Jaylen Waddle"},
+  {r:40,n:"Emeka Egbuka"},{r:41,n:"Lamar Jackson"},{r:42,n:"Javonte Williams"},
+  {r:43,n:"Cam Skattebo"},{r:44,n:"Ladd McConkey"},{r:45,n:"Luther Burden"},
+  {r:46,n:"Parker Washington"},{r:47,n:"DJ Moore"},{r:48,n:"Jameson Williams"},
+  {r:49,n:"Travis Etienne"},{r:50,n:"D'Andre Swift"},{r:51,n:"Davante Adams"},
+  {r:52,n:"Joe Burrow"},{r:53,n:"Bhayshul Tuten"},{r:54,n:"David Montgomery"},
+  {r:55,n:"Quinshon Judkins"},{r:56,n:"Christian Watson"},{r:57,n:"Tyler Warren"},
+  {r:58,n:"Rome Odunze"},{r:59,n:"Tucker Kraft"},{r:60,n:"Drake Maye"},
+  {r:61,n:"Terry McLaurin"},{r:62,n:"Bucky Irving"},{r:63,n:"Mike Evans"},
+  {r:64,n:"Carnell Tate"},{r:65,n:"Jayden Daniels"},{r:66,n:"Jalen Hurts"},
+  {r:67,n:"Jadarian Price"},{r:68,n:"Michael Wilson"},{r:69,n:"Marvin Harrison Jr"},
+  {r:70,n:"Treveyon Henderson"},{r:71,n:"Jaylen Warren"},{r:72,n:"Rhamondre Stevenson"},
+  {r:73,n:"Rico Dowdle"},{r:74,n:"George Kittle"},{r:75,n:"Caleb Williams"},
+  {r:76,n:"Justin Herbert"},{r:77,n:"Brian Thomas Jr"},{r:78,n:"DK Metcalf"},
+  {r:79,n:"Chris Godwin"},{r:80,n:"Alec Pierce"},{r:81,n:"Trevor Lawrence"},
+  {r:82,n:"Jaxson Dart"},{r:83,n:"Dak Prescott"},{r:84,n:"Sam Laporta"},
+  {r:85,n:"Harold Fannin Jr"},{r:86,n:"Jordyn Tyson"},{r:87,n:"Josh Downs"},
+  {r:88,n:"Chuba Hubbard"},{r:89,n:"Tony Pollard"},{r:90,n:"JK Dobbins"},
+  {r:91,n:"Makai Lemon"},{r:92,n:"Jakobi Meyers"},{r:93,n:"Blake Corum"},
+  {r:94,n:"Jonathan Brooks"},{r:95,n:"RJ Harvey"},{r:96,n:"Kyle Monongai"},
+  {r:97,n:"Brock Purdy"},{r:98,n:"Bo Nix"},{r:99,n:"Patrick Mahomes"},
+  {r:100,n:"Kyle Pitts"},{r:101,n:"Jakori Croskey-Merritt"},{r:102,n:"Kenny Gainwell"},
+  {r:103,n:"Wan'Dale Robinson"},{r:104,n:"Courtland Sutton"},{r:105,n:"Jordan Addison"},
+  {r:106,n:"Quentin Johnston"},{r:107,n:"Jordan Mason"},{r:108,n:"Rachaad White"},
+  {r:109,n:"KC Concepcion"},{r:110,n:"Michael Pittman"},{r:111,n:"Matthew Golden"},
+  {r:112,n:"De'Shawn Stribling"},{r:113,n:"Isaiah Likely"},{r:114,n:"Tyler Shough"},
+  {r:115,n:"Aaron Jones"},{r:116,n:"Kyler Murray"},{r:117,n:"Matthew Stafford"},
+  {r:118,n:"Stefon Diggs"},{r:119,n:"Xavier Worthy"},{r:121,n:"Jayden Reed"},
+  {r:122,n:"Jalen Coker"},{r:123,n:"Denzel Boston"},{r:124,n:"Zach Charbonett"},
+  {r:125,n:"Baker Mayfield"},{r:126,n:"Jared Goff"},{r:127,n:"Dalton Kincaid"},
+  {r:128,n:"Travis Kelce"},{r:129,n:"Khalil Shakir"},{r:130,n:"Romeo Doubs"},
+  {r:132,n:"Jake Ferguson"},{r:133,n:"Mark Andrews"},{r:134,n:"Tyrone Tracy"},
+  {r:135,n:"Tyler Algeier"},{r:138,n:"Rashid Shaheed"},{r:139,n:"Jordan Love"},
+  {r:140,n:"Chris Rodriguez"},{r:141,n:"Woody Marks"},{r:142,n:"Keaton Mitchell"},
+  {r:143,n:"Deebo Samuel"},{r:154,n:"Tyjae Spears"},{r:167,n:"Marshawn Lloyd"},
+];
+
+const LUKE_LOVES = new Set([
+  "jaxson dart","trevor lawrence","tyler shough",
+  "devon achane","kenneth walker","derrick henry","dandre swift","bhayshul tuten","blake corum",
+  "malik nabers","jaylen waddle","luther burden","parker washington","josh downs","deshawn stribling",
+  "tucker kraft","george kittle","isaiah likely"
+]);
+const LUKE_HATES = new Set([
+  "drake maye","patrick mahomes","jordan love",
+  "saquon barkley","quinshon judkins","bucky irving","treveyon henderson","chuba hubbard","tony pollard",
+  "justin jefferson","drake london","rashee rice","terry mclaurin","dk metcalf","courtland sutton",
+  "tyler warren","harold fannin","kyle pitts"
+]);
+
+// ─── NORMALIZATION ───────────────────────────────────────────────────────────
+function norm(s) {
+  return s.toLowerCase()
+    .replace(/['.`'']/g, '')
+    .replace(/\bd\.?j\.?\b/, 'dj')
+    .replace(/\ba\.?j\.?\b/, 'aj')
+    .replace(/\bj\.?k\.?\b/, 'jk')
+    .replace(/\br\.?j\.?\b/, 'rj')
+    .replace(/\bjr\.?\s*$/, '').replace(/\biii\b/, '').replace(/\bii\b/, '')
+    .replace(/\s+/g, ' ').trim();
+}
+
+const ALIASES = {
+  'tetairoa mcmillan': 'tet mcmillan',
+  'christian mccaffrey': 'christian mccaffery',
+  'kyle monangai': 'kyle monongai',
+  'jacory croskey-merritt': 'jakori croskey-merritt',
+  'dezhaun stribling': 'deshawn stribling',
+  'jonathon brooks': 'jonathan brooks',
+  'zach charbonnet': 'zach charbonett',
+  'tyler allgeier': 'tyler algeier',
+  'marvin harrison': 'marvin harrison',
+};
+
+// ─── BUILD MERGED ────────────────────────────────────────────────────────────
+const lukeMap = new Map();
+for (const p of L) lukeMap.set(norm(p.n), p.r);
+
+const merged = [];
+let matched = 0;
+const MAX_DIFF = 50;
+
+for (const ep of E) {
+  const key = norm(ep.n);
+  const lookup = ALIASES[key] || key;
+  const _a = lukeMap.get(lookup), _b = lukeMap.get(key);
+  const lr = (_a !== undefined) ? _a : (_b !== undefined ? _b : null);
+  const d = lr !== null ? ep.r - lr : null;
+  const normKey = norm(ep.n);
+  merged.push({
+    name: ep.n, pos: ep.p, team: ep.t,
+    e: ep.r, l: lr,
+    diff: d,
+    abs: d !== null ? Math.abs(d) : 0,
+    avg: lr !== null ? (ep.r + lr) / 2 : ep.r,
+    who: d === null ? 'none' : d < 0 ? 'ellis' : d > 0 ? 'luke' : 'tied',
+    llove: LUKE_LOVES.has(normKey) || LUKE_LOVES.has(lookup),
+    lhate: LUKE_HATES.has(normKey) || LUKE_HATES.has(lookup),
+    matched: lr !== null,
+  });
+  if (lr !== null) matched++;
+}
+
+// ─── STATE ────────────────────────────────────────────────────────────────────
+let hotPos = 'ALL', conPos = 'ALL';
+let hotSort = 'abs';
+let currentTheme = null;
+
+// ─── HEADER STATS ────────────────────────────────────────────────────────────
+function renderStats() {
+  const m = merged.filter(x => x.matched);
+  const avgDiff = (m.reduce((a,x) => a + x.abs, 0) / m.length).toFixed(1);
+  const top = [...m].sort((a,b) => b.abs - a.abs)[0];
+  document.getElementById('hdrStats').innerHTML = `
+    <div class="stat"><div class="stat-val" style="color:var(--text)">${m.length}</div><div class="stat-lbl">Matched</div></div>
+    <div class="stat"><div class="stat-val" style="color:var(--muted)">${avgDiff}</div><div class="stat-lbl">Avg Gap</div></div>
+    <div class="stat"><div class="stat-val" style="color:var(--fire)">${top.abs}</div><div class="stat-lbl">Max Gap</div></div>
+  `;
+}
+
+// ─── POS FILTER BUILDER ───────────────────────────────────────────────────────
+function buildFilter(id, active, onChange) {
+  const el = document.getElementById(id);
+  el.innerHTML = ['ALL','RB','WR','TE','QB'].map(p => `
+    <button class="pos-btn${p === active ? ' on' : ''}" data-pos="${p}">${p}</button>
+  `).join('');
+  el.querySelectorAll('.pos-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      el.querySelectorAll('.pos-btn').forEach(b => b.classList.remove('on'));
+      btn.classList.add('on');
+      onChange(btn.dataset.pos);
+    });
+  });
+}
+
+// ─── HOT TAKES ────────────────────────────────────────────────────────────────
+function renderHot() {
+  let rows = merged.filter(x => x.matched && (hotPos === 'ALL' || x.pos === hotPos));
+  if (hotSort === 'abs') rows.sort((a,b) => b.abs - a.abs);
+  else if (hotSort === 'e') rows.sort((a,b) => a.e - b.e);
+  else if (hotSort === 'l') rows.sort((a,b) => a.l - b.l);
+  else rows.sort((a,b) => a.name.localeCompare(b.name));
+
+  const body = document.getElementById('hotBody');
+  document.getElementById('hotCount').textContent = `${rows.length} players`;
+
+  if (!rows.length) { body.innerHTML = `<tr><td colspan="5" class="empty">No players</td></tr>`; return; }
+
+  const barScale = rows[0].abs || 1;
+
+  body.innerHTML = rows.map((x, i) => {
+    const pct = Math.round((x.abs / MAX_DIFF) * 100);
+    const elabel = x.who === 'ellis' ? `<span class="diff-badge e">↑ E +${x.abs}</span>` :
+                   x.who === 'luke'  ? `<span class="diff-badge l">↑ L +${x.abs}</span>` :
+                                       `<span class="diff-badge t">EVEN</span>`;
+    const barCls = x.who === 'ellis' ? 'e' : x.who === 'luke' ? 'l' : 'e';
+    const whoTxt = x.who === 'ellis'
+      ? `<span class="who-lbl who-e">Ellis higher</span>`
+      : x.who === 'luke'
+      ? `<span class="who-lbl who-l">Luke higher</span>`
+      : `<span class="who-lbl who-t">Tied</span>`;
+
+    const loveHate = x.llove ? ' 💛' : x.lhate ? ' 🚫' : '';
+    const rankCls = x.e <= 36 ? ' top' : '';
+
+    return `<tr>
+      <td class="rank-cell${rankCls}">${i+1}</td>
+      <td class="player-cell">
+        <span class="pos-badge pos-${x.pos}">${x.pos}</span>
+        <span class="player-name">${x.name}${loveHate}</span>
+        <span class="team-tag">${x.team}</span>
+      </td>
+      <td><span class="rank-num rank-e">${x.e}</span></td>
+      <td><span class="rank-num rank-l">${x.l}</span></td>
+      <td class="diff-cell">
+        <div class="diff-bar-wrap">
+          ${elabel}
+          <div class="bar-track"><div class="bar-fill ${barCls}" style="width:${pct}%"></div></div>
+          ${whoTxt}
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+// ─── CONSENSUS ────────────────────────────────────────────────────────────────
+function renderConsensus() {
+  let rows = merged.filter(x => x.matched && (conPos === 'ALL' || x.pos === conPos));
+  rows.sort((a,b) => a.avg - b.avg);
+  document.getElementById('conCount').textContent = `${rows.length} players`;
+
+  const tiers = [[1,'Studs'],[13,'Flex Targets'],[36,'Mid-Rounds'],[72,'Depth']];
+  let tierIdx = 0;
+  let html = '';
+
+  rows.forEach((x, i) => {
+    const rank = i + 1;
+    // Tier dividers
+    while (tierIdx < tiers.length && rank === tiers[tierIdx][0]) {
+      html += `<tr class="tier-divider"><td colspan="6">${tiers[tierIdx][1]}</td></tr>`;
+      tierIdx++;
+    }
+
+    const dSign = x.diff < 0 ? '-' : x.diff > 0 ? '+' : '±';
+    const dColor = x.diff < 0 ? 'var(--ellis)' : x.diff > 0 ? 'var(--luke)' : 'var(--agree)';
+    const loveHate = x.llove ? ' 💛' : x.lhate ? ' 🚫' : '';
+
+    html += `<tr>
+      <td class="rank-cell${rank <= 12 ? ' top' : ''}">${rank}</td>
+      <td class="player-cell">
+        <span class="pos-badge pos-${x.pos}">${x.pos}</span>
+        <span class="player-name">${x.name}${loveHate}</span>
+        <span class="team-tag">${x.team}</span>
+      </td>
+      <td class="avg-cell">${x.avg % 1 === 0 ? x.avg : x.avg.toFixed(1)}</td>
+      <td><span class="rank-num rank-e">${x.e}</span></td>
+      <td><span class="rank-num rank-l">${x.l}</span></td>
+      <td style="color:${dColor};font-weight:600;font-size:.8rem;font-variant-numeric:tabular-nums">${x.abs === 0 ? '—' : dSign + x.abs}</td>
+    </tr>`;
+  });
+
+  document.getElementById('conBody').innerHTML = html;
+}
+
+// ─── LOVE / HATE ─────────────────────────────────────────────────────────────
+function renderLH() {
+  const loveNames = [
+    "Jaxson Dart","Trevor Lawrence","Tyler Shough",
+    "De'Von Achane","Kenneth Walker III","Derrick Henry","D'Andre Swift","Bhayshul Tuten","Blake Corum",
+    "Malik Nabers","Jaylen Waddle","Luther Burden","Parker Washington","Josh Downs","De'Zhaun Stribling",
+    "Tucker Kraft","George Kittle","Isaiah Likely",
+  ];
+  const hateNames = [
+    "Drake Maye","Patrick Mahomes","Jordan Love",
+    "Saquon Barkley","Quinshon Judkins","Bucky Irving","TreVeyon Henderson","Chuba Hubbard","Tony Pollard",
+    "Justin Jefferson","Drake London","Rashee Rice","Terry McLaurin","DK Metcalf","Courtland Sutton",
+    "Tyler Warren","Harold Fannin","Kyle Pitts",
+  ];
+
+  const lookup = {};
+  for (const x of merged) lookup[norm(x.name)] = x;
+
+  function renderGroup(names, cls, icon, label) {
+    const items = names.map(n => {
+      const x = lookup[norm(n)];
+      if (!x) return '';
+      const lrStr = x.l !== null ? `<span class="lh-r l">${x.l}</span>` : `<span class="lh-r" style="color:var(--dim)">—</span>`;
+      const gap = x.diff !== null ? Math.abs(x.diff) : null;
+      let gapBadge = '';
+      if (gap !== null && gap > 0) {
+        const who = x.who === 'ellis' ? 'E↑' : 'L↑';
+        gapBadge = `<span class="lh-diff-sm ${cls}">${who}${gap}</span>`;
+      }
+      return `<div class="lh-item">
+        <div style="display:flex;align-items:center;gap:.4rem">
+          <span class="pos-badge pos-${x.pos}">${x.pos}</span>
+          <span class="lh-name">${x.name}</span>
+        </div>
+        <div class="lh-ranks">
+          ${gapBadge}
+          <span class="lh-r e">${x.e}</span>
+          <span style="color:var(--dim);font-size:.7rem">vs</span>
+          ${lrStr}
+        </div>
+      </div>`;
+    }).join('');
+    return `<div class="lh-card">
+      <div class="lh-head ${cls}">${icon} LUKE'S ${label}</div>
+      ${items}
+    </div>`;
+  }
+
+  document.getElementById('lhGrid').innerHTML =
+    renderGroup(loveNames, 'love', '💛', 'LOVES') +
+    renderGroup(hateNames, 'hate', '🚫', 'FADES');
+}
+
+// ─── TABS ─────────────────────────────────────────────────────────────────────
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('view-' + tab.dataset.view).classList.add('active');
+  });
+});
+
+document.getElementById('sortHot').addEventListener('change', e => {
+  hotSort = e.target.value;
+  renderHot();
+});
+
+function toggleTheme() {
+  const root = document.documentElement;
+  if (!currentTheme) {
+    const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    currentTheme = isDark ? 'dark' : 'light';
+  }
+  currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+  root.setAttribute('data-theme', currentTheme);
+}
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+renderStats();
+
+buildFilter('filterHot', hotPos, pos => { hotPos = pos; renderHot(); });
+buildFilter('filterCon', conPos, pos => { conPos = pos; renderConsensus(); });
+
+renderHot();
+renderConsensus();
+renderLH();
+</script>
+
+</body>
+</html>
